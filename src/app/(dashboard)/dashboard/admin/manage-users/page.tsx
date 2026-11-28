@@ -1,7 +1,4 @@
 import { Suspense } from "react";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-
 import {
   Table,
   TableBody,
@@ -33,10 +30,6 @@ export default function ManageuserPage() {
 
 async function ManageUsersContent() {
   let userData: IUser[] = [];
-  let errorMessage = "";
-
-  try {
-
 
     const result = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users`, {
       method: "GET",
@@ -45,25 +38,9 @@ async function ManageUsersContent() {
       },
       cache: "no-store",
     });
-    const responseText = await result.text();
 
-    console.log("Backend Status:", result.status);
-    console.log("Backend Response:", responseText);
-
-    let data;
-
-    try {
-      data = responseText ? JSON.parse(responseText) : {};
-    } catch {
-    
-    }
-    userData = Array.isArray(data?.data) ? data.data : [];
-  } catch (error) {
-    console.error("Manage users error:", error);
-
-    errorMessage =
-      error instanceof Error ? error.message : "Unable to load users.";
-  }
+  const userDatas = await result.json();
+  userData = userDatas.data||[];
 
   return (
     <div className="w-full space-y-6 p-6">
@@ -74,7 +51,7 @@ async function ManageUsersContent() {
         </p>
       </div>
 
-      {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>}
+      {/* {errorMessage && <p className="text-sm text-red-500">{errorMessage}</p>} */}
 
       <div className="rounded-md border">
         <Table>
@@ -97,7 +74,7 @@ async function ManageUsersContent() {
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
-                  {errorMessage ? "Unable to load users" : "No users found"}
+                  {/* {errorMessage ? "Unable to load users" : "No users found"} */}
                 </TableCell>
               </TableRow>
             )}

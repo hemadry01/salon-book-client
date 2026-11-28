@@ -2,17 +2,12 @@
 
 import { IUser } from "@/type/user";
 import {
-  Table,
-  TableBody,
   TableCell,
-  TableHead,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { Ban, CheckCircle, MoreHorizontal } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { API_BASE_URL } from "@/lib/api";
