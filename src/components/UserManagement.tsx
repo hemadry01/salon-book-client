@@ -11,43 +11,58 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Ban, CheckCircle, MoreHorizontal } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { API_BASE_URL } from "@/lib/api";
+import { useState } from "react";
 
 interface IUserProps {
   users: IUser;
 }
 
 const UserManagement = ({ users }: IUserProps) => {
+  const [isBlock,setIsBock] = useState(users.isBlocked);
 
   const handleBlockStatus = async() => {
-    const newStatus = !users.isBlocked
-    const res = await fetch(
-      `${API_BASE_URL}/admin/user/${users._id}/status`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
+    // const newStatus = !users.isBlocked
+    const newStatus = !isBlock
+    try {
+
+      const res = await fetch(
+        `${API_BASE_URL}/admin/user/${users._id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          cache:"no-store",
+          body: JSON.stringify({
+            isBlocked: newStatus,
+          }),
         },
-        body: JSON.stringify({
-          isBlocked: newStatus,
-        }),
-      },
-    );
-      const data= await res.json();
-      
+      );
+      const data = await res.json();
+
       console.log("Status Code:", res.status);
       console.log("API Response:", data);
 
-      if(res.ok){
+      if (res.ok) {
+        setIsBock(newStatus);
         toast.add({
           title: "status",
           description: "User bolock",
         });
-      }else{
+      } else {
         toast.add({
-          title: "status",
+          title: "Failed",
           description: "User bolock failed",
         });
       }
+      
+    } catch (error) {
+      console.log(error);
+       toast.add({
+         title: "Error",
+         description: "Something went wrong",
+       });
+    }
   };
   return (
     <TableRow className="w-full transition-colors hover:bg-gray-50">
@@ -75,12 +90,12 @@ const UserManagement = ({ users }: IUserProps) => {
       <TableCell>
         <Badge
           className={
-            users.isBlocked
+            isBlock
               ? "border-0 bg-red-100 text-red-700 hover:bg-red-100"
               : "border-0 bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
           }
         >
-          {users.isBlocked ? "Blocked" : "Active"}
+          {isBlock ? "Blocked" : "Active"}
         </Badge>
       </TableCell>
 
@@ -93,7 +108,7 @@ const UserManagement = ({ users }: IUserProps) => {
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end">
-            {users.isBlocked ? (
+            {isBlock ? (
               <DropdownMenuItem
                 onClick={handleBlockStatus}
                 className="text-emerald-600"
