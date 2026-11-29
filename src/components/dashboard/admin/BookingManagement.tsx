@@ -122,6 +122,9 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
 
   const safeBookings = Array.isArray(bookingList) ? bookingList : [];
 
+  const { data: session } = authClient.useSession();
+  const token = session?.session?.token;
+
   const handleConfirmBooking = async (
     id: IBooking["_id"],
     status: IBooking["status"],
@@ -129,14 +132,17 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
     
    try {
 
-     const res = await fetch(`${process.env.
-NEXT_PUBLIC_API_URL}/bookings/${id}/status`, {
-       method: "PATCH",
-       headers: {
-         "Content-Type": "application/json",
+     const res = await fetch(
+       `${process.env.NEXT_PUBLIC_API_URL}/bookings/${id}/status`,
+       {
+         method: "PATCH",
+         headers: {
+           "Content-Type": "application/json",
+           authorization: `Bearer ${token}`,
+         },
+         body: JSON.stringify({ status }),
        },
-       body: JSON.stringify({ status }),
-     });
+     );
      const data: BookingStatusResponse = await res.json();
      if (!res.ok) {
        //throw new Error(data.message);
@@ -173,11 +179,7 @@ NEXT_PUBLIC_API_URL}/bookings/${id}/status`, {
   const handleCancelBooking = async (
     
     id: IBooking["_id"],
-    //status: IBooking["status"],
   ) => {
-    const { data: session } = authClient.useSession();
-    const userId = session?.user?.id;
-    const token = session?.session?.token;
     
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/admin-bookings/${id}/status`,
