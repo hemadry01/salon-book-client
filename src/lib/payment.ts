@@ -1,4 +1,3 @@
-const BASE_URL = "http://localhost:8000";
 
 interface CreatePaymentResponse {
   success: boolean;
@@ -14,18 +13,21 @@ export async function createdPayment(
   bookingId: string,
 ): Promise<CreatePaymentResponse> {
   try {
-    const res = await fetch(`${BASE_URL}/create-checkout-session`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/create-checkout-session`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          serviceId,
+          userId,
+          bookingId,
+        }),
+        cache: "no-store",
       },
-      body: JSON.stringify({
-        serviceId,
-        userId,
-        bookingId,
-      }),
-      cache: "no-store",
-    });
+    );
 
     const data = await res.json();
 

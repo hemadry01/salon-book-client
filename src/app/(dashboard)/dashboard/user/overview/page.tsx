@@ -17,9 +17,12 @@ export default function OverviewPage() {
     if (!userId) return;
 
     const fetchTotalBookings = async () => {
-      const res = await fetch(`http://localhost:8000/total-bookings/${userId}`, {
-        cache: "no-store",
-      });
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/total-bookings/${userId}`,
+        {
+          cache: "no-store",
+        },
+      );
       const data = await res.json();
       setTotalBooking(data.totalBookings ?? data.totalBooking ?? 0);
       setPendingBooking(data.pendingBooking ?? 0);

@@ -129,7 +129,8 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
     
    try {
 
-     const res = await fetch(`http://localhost:8000/bookings/${id}/status`, {
+     const res = await fetch(`${process.env.
+NEXT_PUBLIC_API_URL}/bookings/${id}/status`, {
        method: "PATCH",
        headers: {
          "Content-Type": "application/json",
@@ -179,14 +180,14 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
     const token = session?.session?.token;
     
     const res = await fetch(
-      `http://localhost:8000/admin-bookings/${id}/status`,
+      `${process.env.NEXT_PUBLIC_API_URL}/admin-bookings/${id}/status`,
       {
         method: "PATCH",
         headers: {
-        "Content-Type": "application/json",
-        authorization:`Bearer ${token}`,
-      },
-      cache: "no-store",
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
       },
     );
     const cancleData: BookingStatusResponse = await res.json();

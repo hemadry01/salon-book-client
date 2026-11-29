@@ -117,7 +117,7 @@ export default function MyProfile() {
       };
 
       const response = await fetch(
-        `http://localhost:8000/profile/update/${info.id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/profile/update/${info.id}`,
         {
           method: "PATCH",
           headers: {

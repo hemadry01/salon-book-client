@@ -119,7 +119,7 @@ export default function MyProfile() {
       };
 
       const response = await fetch(
-        // `http://localhost:8000/profile/update/${info.id}`,
+        
         `${process.env.PUBLIC_NEXT_URL}/profile/update/${info.id}`,
         {
           method: "PATCH",

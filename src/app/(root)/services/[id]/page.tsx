@@ -1,36 +1,3 @@
-// import ServiceDetail from "@/components/ServiceDetail";
-// import { IService } from "@/type/service";
-// import React, { Suspense } from "react";
-
-// interface IServicedetailProps {
-//   params: Promise<{ id: string }>;
-// }
-
-// const ServiceContent = async ({ params }: IServicedetailProps) => {
-//   const { id } = await params;
-
-//   const res = await fetch(`http://localhost:8000/service/${id}`, {
-//     next: { revalidate: 1 },
-//   });
-
-//   if (!res.ok) {
-//     throw new Error("Failed to fetch service details");
-//   }
-
-//   const serviceDetail: IService = await res.json();
-
-//   return <ServiceDetail serviceDetail={serviceDetail} />;
-// };
-
-// const Page = (props: IServicedetailProps) => {
-//   return (
-//     <Suspense fallback={<p>Loading service details...</p>}>
-//       <ServiceContent params={props.params} />
-//     </Suspense>
-//   );
-// };
-
-// export default Page;
 
 
 import ServiceDetail from "@/components/ServiceDetail";
@@ -52,7 +19,7 @@ const ServiceContent = async ({ params }: IServicedetailProps) => {
     notFound();
   }
 
-  const res = await fetch(`http://localhost:8000/service/${id}`);
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/service/${id}`);
 
   if (res.status === 404) {
     notFound();

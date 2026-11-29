@@ -204,19 +204,7 @@ const PaymentCheckout = ({ booking }: PaymentCheckoutProps) => {
     setIsSubmitting(true);
 
     try {
-      // TODO(stripe): Replace this placeholder with a request to your backend,
-      // then redirect the browser to the Stripe Checkout URL it returns.
-      //
-      // const res = await fetch("http://localhost:8000/payment/create-checkout-session", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({
-      //     bookingId: booking.bookingId,
-      //     amount: booking.price,
-      //   }),
-      // });
-      // const { url } = await res.json();
-      // window.location.href = url;
+     
       await new Promise((resolve) => setTimeout(resolve, 800));
 
       toast.add({

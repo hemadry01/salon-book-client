@@ -44,6 +44,9 @@ export default function AddService() {
 
   const [image, setImage] = useState<string| null>(null);
 
+   const { data: session } = authClient.useSession();
+   const token = session?.session?.token;
+
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
 
     const file = e.target.files?.[0];
@@ -108,9 +111,6 @@ export default function AddService() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-     const { data: session } = authClient.useSession();
-     const userId = session?.user?.id;
-     const token = session?.session?.token;
 
     if (!category) {
       
