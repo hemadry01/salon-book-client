@@ -1,13 +1,19 @@
 import BrowsService from "@/components/BrowsService";
 import { IService } from "@/type/service";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
-const ServicesPage = async () => {
+const ServicesData = async () => {
+  // Opt out of prerendering so the uncached fetch below only runs on a real
+  // request. Without this the fetch starts during the static shell prerender
+  // and is aborted when the shell finishes, logging a HANGING_PROMISE_REJECTION.
+  await connection();
+
   let serviceData: IService[] = [];
 
   try {
-    const res = await fetch("http://localhost:8000/services", {
-      next: { revalidate: 60 },
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/services`, {
+      cache: "no-store",
     });
 
     if (!res.ok) {
@@ -38,11 +44,9 @@ const ServicesPage = async () => {
           </p>
         </div>
 
-        {/* Service Cards, Search & Dropdown */}
+        {/* Service Cards */}
         {serviceData.length > 0 ? (
-          <Suspense fallback={<p>Loading services...</p>}>
-            <BrowsService services={serviceData} />
-          </Suspense>
+          <BrowsService services={serviceData} />
         ) : (
           <div className="py-20 text-center">
             <h2 className="text-xl font-semibold text-gray-700">
@@ -56,6 +60,24 @@ const ServicesPage = async () => {
         )}
       </div>
     </section>
+  );
+};
+
+const ServicesPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <section className="min-h-screen bg-gray-50 py-16">
+          <div className="container mx-auto px-4 text-center">
+            <p className="text-lg text-gray-500 animate-pulse">
+              Loading services...
+            </p>
+          </div>
+        </section>
+      }
+    >
+      <ServicesData />
+    </Suspense>
   );
 };
 

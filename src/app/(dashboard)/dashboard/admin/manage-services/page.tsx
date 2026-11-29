@@ -6,7 +6,7 @@ import type { IService } from "@/type/service";
 
 async function ServicesData() {
   const res = await fetch(`${API_BASE_URL}/admin/services`, {
-    next: { revalidate: 1 },
+    cache:"no-store"
   });
 
   if (!res.ok) {
