@@ -16,7 +16,7 @@ const AppointmentPage = () => {
 
   const {data:session} = authClient.useSession();
   const userId= session?.user?.id;
-
+  const token = session?.session?.token;
   useEffect(() => {
 
     if(!userId){
@@ -24,9 +24,21 @@ const AppointmentPage = () => {
       return;
     }
 
+    // const fetchBookings = async () => {
+    //   const res = await fetch(
+    //     `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,{
+    //       cache:"no-store",
+    //     }
+    //   );
+    //   const data = await res.json();
+    //   setBooking(data.bookings || []);
+    // };
     const fetchBookings = async () => {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,{
+          headers:{
+            authorization:`Bearer ${token}`,
+          },
           cache:"no-store",
         }
       );

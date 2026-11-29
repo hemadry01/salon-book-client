@@ -17,6 +17,7 @@ import {
 import { ImagePlus, RotateCcw, Loader2 } from "lucide-react";
 import { toast } from "@/components/ui/toast";
 import { API_BASE_URL } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 
 const categories = [
   "Haircut & Styling",
@@ -44,6 +45,7 @@ export default function AddService() {
   const [image, setImage] = useState<string| null>(null);
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+
     const file = e.target.files?.[0];
 
     if (!file) return;
@@ -106,6 +108,9 @@ export default function AddService() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+     const { data: session } = authClient.useSession();
+     const userId = session?.user?.id;
+     const token = session?.session?.token;
 
     if (!category) {
       
@@ -139,6 +144,7 @@ export default function AddService() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+             authorization:`Bearer ${token}`,
           },
           body: JSON.stringify(serviceData),
         });

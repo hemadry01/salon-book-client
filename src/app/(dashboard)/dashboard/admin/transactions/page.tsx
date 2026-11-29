@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
 
 interface ITransaction {
   _id: string;
@@ -107,12 +108,20 @@ export default function TransactionsPage() {
 }
 
 async function TransactionsContent() {
+
   let transactions: ITransaction[] = [];
   let errorMessage: string | null = null;
 
   try {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/admin/payment/transactions`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        cache: "no-store",
+      },
     );
 
     const result = await res.json();

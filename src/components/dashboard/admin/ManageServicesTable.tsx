@@ -44,6 +44,7 @@ import { cn } from "@/lib/utils";
 import type { IService } from "@/type/service";
 
 import UpdateServiceData from "./UpdateServiceData";
+import { authClient } from "@/lib/auth-client";
 
 interface IServiceProps {
   serviceItem: IService[];
@@ -85,12 +86,18 @@ const ManageServicesTable = ({ serviceItem }: IServiceProps) => {
 
   const handleDeleteData = async (service: IService) => {
     setDeletingId(service._id);
+    const { data: session } = authClient.useSession();
+    const userId = session?.user?.id;
+    const token = session?.session?.token;
 
     try {
-      const res = await fetch(
-        `${API_BASE_URL}/admin/service/${service._id}`,
-        { method: "DELETE" },
-      );
+      const res = await fetch(`${API_BASE_URL}/admin/service/${service._id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${token}`,
+        },
+      });
 
       const result = await res.json().catch(() => null);
 

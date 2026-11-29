@@ -34,6 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { IBooking } from "@/type/booking";
 import { toast } from "@/components/ui/toast";
+import { authClient } from "@/lib/auth-client";
 
 interface BookingManagementProps {
   bookings: IBooking[];
@@ -169,13 +170,23 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
   }
 
   const handleCancelBooking = async (
+    
     id: IBooking["_id"],
     //status: IBooking["status"],
   ) => {
+    const { data: session } = authClient.useSession();
+    const userId = session?.user?.id;
+    const token = session?.session?.token;
+    
     const res = await fetch(
       `http://localhost:8000/admin-bookings/${id}/status`,
       {
         method: "PATCH",
+        headers: {
+        "Content-Type": "application/json",
+        authorization:`Bearer ${token}`,
+      },
+      cache: "no-store",
       },
     );
     const cancleData: BookingStatusResponse = await res.json();

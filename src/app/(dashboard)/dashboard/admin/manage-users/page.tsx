@@ -10,6 +10,7 @@ import {
 
 import UserManagement from "@/components/UserManagement";
 import type { IUser } from "@/type/user";
+import { authClient } from "@/lib/auth-client";
 
 function UsersLoading() {
   return (
@@ -27,14 +28,15 @@ export default function ManageuserPage() {
   );
 }
 
-
 async function ManageUsersContent() {
+
   let userData: IUser[] = [];
 
     const result = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        
       },
       cache: "no-store",
     });
