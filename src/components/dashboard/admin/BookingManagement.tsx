@@ -115,36 +115,57 @@ const formatPrice = (price?: number) =>
   `৳${Number(price || 0).toLocaleString("en-US")}`;
 
 const BookingManagement = ({ bookings }: BookingManagementProps) => {
+
+  const [bookingList,setBookingList] = useState<IBooking[]>(bookings);
   const [selectedBooking, setSelectedBooking] = useState<IBooking | null>(null);
 
-  const safeBookings = Array.isArray(bookings) ? bookings : [];
+  const safeBookings = Array.isArray(bookingList) ? bookingList : [];
 
   const handleConfirmBooking = async (
     id: IBooking["_id"],
     status: IBooking["status"],
   ) => {
     
-    const res = await fetch(`http://localhost:8000/bookings/${id}/status`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body:JSON.stringify({status}),
-    });
-    const data: BookingStatusResponse = await res.json();
+   try {
+
+     const res = await fetch(`http://localhost:8000/bookings/${id}/status`, {
+       method: "PATCH",
+       headers: {
+         "Content-Type": "application/json",
+       },
+       body: JSON.stringify({ status }),
+     });
+     const data: BookingStatusResponse = await res.json();
      if (!res.ok) {
        //throw new Error(data.message);
        toast.add({
          type: "error",
          description: "Status update failed",
        });
+       return;
      }
+
+     setBookingList((prev)=>
+    prev.map((booking)=>
+    booking._id ===id ?{...booking,status}:booking,),);
+
+     setSelectedBooking((prev) =>
+       prev?._id === id ? { ...prev, status } : prev,
+     );
 
      toast.add({
        type: "status",
        description: "Status update successful",
      });
-     return data;
+    
+   } catch (error) {
+    console.log(error);
+
+    toast.add({
+      type: "error",
+      description: "Something went wrong",
+    });
+   }
   }
 
   const handleCancelBooking = async (
@@ -485,18 +506,6 @@ const BookingManagement = ({ bookings }: BookingManagementProps) => {
             >
               Close
             </Button>
-            {/* {selectedBooking && selectedBooking.paymentStatus !== "paid" && (
-              <Link
-                href={`/payment?bookingId=${selectedBooking._id}`}
-                className={cn(
-                  buttonVariants({ variant: "default" }),
-                  "gap-1.5 bg-indigo-600 text-white hover:bg-indigo-700",
-                )}
-              >
-                <CreditCard className="size-4" />
-                Payment
-              </Link>
-            )} */}
           </DialogFooter>
         </DialogContent>
       </Dialog>

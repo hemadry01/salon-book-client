@@ -15,19 +15,27 @@ const AppointmentPage = () => {
   const [booking, setBooking] = useState<IBooking[]>([]);
 
   const {data:session} = authClient.useSession();
-  const email= session?.user.email
+  const userId= session?.user?.id;
 
   useEffect(() => {
+
+    if(!userId){
+      setBooking([]);
+      return;
+    }
+
     const fetchBookings = async () => {
       const res = await fetch(
-        `http://localhost:8000/bookings-list/${email}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,{
+          cache:"no-store",
+        }
       );
       const data = await res.json();
       setBooking(data.bookings || []);
     };
 
     fetchBookings();
-  }, []);
+  }, [userId]);
 
   return (
     <div>

@@ -95,12 +95,106 @@ const BookingForm = ({ service, user}: BookingFormProps) => {
   // Submit booking
  
 
+// const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+//   e.preventDefault();
+
+//   if (loading) return;
+
+//   if (!user?.id || !user?.email) {
+//     toast.add({
+//       title: "Login Required",
+//       description: "Please login before booking.",
+//     });
+//     return;
+//   }
+
+//   if (!formData.appointmentDate || !formData.appointmentTime) {
+//     toast.add({
+//       title: "Missing Information",
+//       description: "Please select appointment date and time.",
+//     });
+//     return;
+//   }
+
+//   if (!minDate || formData.appointmentDate < minDate) {
+//     toast.add({
+//       title: "Invalid Date",
+//       description: "Please select a valid appointment date.",
+//     });
+//     return;
+//   }
+
+//   setLoading(true);
+
+//   try {
+//     const bookingData = {
+//       serviceId: service._id,
+//       date: formData.appointmentDate,
+//       time: convertTime(formData.appointmentTime),
+//       specialRequest: formData.specialRequest,
+//     };
+
+//     // Call Next.js API
+  
+// const res = await fetch("/api/booking", {
+//   method: "POST",
+//   headers: {
+//     "Content-Type": "application/json",
+//   },
+//   body: JSON.stringify(bookingData),
+// });
+
+// // const result = await res.json().catch(() => null);
+
+// // if (!res.ok || !result?.success) {
+// //   toast.add({
+// //     title: result?.message || "Booking Failed",
+// //     description: "Please try again.",
+// //   });
+// //   return;
+// // }
+
+//     const result = await res.json().catch(() => null);
+
+//     if (!res.ok) {
+//       toast.add({
+//         title: result?.message || "Booking Failed",
+//         description: "Please try again.",
+//       });
+//       return;
+//     }
+
+//     toast.add({
+//       title: "Booking Successful",
+//       description: "Your appointment request has been submitted.",
+//     });
+
+//     setFormData({
+//       appointmentDate: "",
+//       appointmentTime: "",
+//       specialRequest: "",
+//     });
+
+//     router.push("/services");
+//     router.refresh();
+//   } catch (error) {
+//     console.error("Booking error:", error);
+
+//     toast.add({
+//       title: "Booking Failed",
+//       description: "Something went wrong. Please try again.",
+//     });
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+
 const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault();
 
   if (loading) return;
 
-  if (!user?.id || !user?.email) {
+  if (!user?.id) {
     toast.add({
       title: "Login Required",
       description: "Please login before booking.",
@@ -111,7 +205,7 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
   if (!formData.appointmentDate || !formData.appointmentTime) {
     toast.add({
       title: "Missing Information",
-      description: "Please select appointment date and time.",
+      description: "Please select date and time.",
     });
     return;
   }
@@ -119,7 +213,7 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
   if (!minDate || formData.appointmentDate < minDate) {
     toast.add({
       title: "Invalid Date",
-      description: "Please select a valid appointment date.",
+      description: "Please select a valid date.",
     });
     return;
   }
@@ -128,45 +222,29 @@ const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 
   try {
     const bookingData = {
+      userId: user.id,
       serviceId: service._id,
       date: formData.appointmentDate,
       time: convertTime(formData.appointmentTime),
-      specialRequest: formData.specialRequest,
     };
 
-    // Call Next.js API
-  
-const res = await fetch("/api/booking", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(bookingData),
-});
+    const res = await fetch(`http://localhost:8000/booking`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(bookingData),
+    });
 
-// const result = await res.json().catch(() => null);
+    const result = await res.json();
 
-// if (!res.ok || !result?.success) {
-//   toast.add({
-//     title: result?.message || "Booking Failed",
-//     description: "Please try again.",
-//   });
-//   return;
-// }
-
-    const result = await res.json().catch(() => null);
-
-    if (!res.ok) {
-      toast.add({
-        title: result?.message || "Booking Failed",
-        description: "Please try again.",
-      });
-      return;
+    if (!res.ok || !result.success) {
+      throw new Error(result.message || "Booking failed");
     }
 
     toast.add({
       title: "Booking Successful",
-      description: "Your appointment request has been submitted.",
+      description: "Your appointment has been submitted.",
     });
 
     setFormData({
@@ -178,11 +256,10 @@ const res = await fetch("/api/booking", {
     router.push("/services");
     router.refresh();
   } catch (error) {
-    console.error("Booking error:", error);
-
     toast.add({
       title: "Booking Failed",
-      description: "Something went wrong. Please try again.",
+      description:
+        error instanceof Error ? error.message : "Something went wrong.",
     });
   } finally {
     setLoading(false);

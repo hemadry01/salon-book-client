@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 
 export default function OverviewPage() {
   const { data: session, isPending } = authClient.useSession();
-  const email = session?.user?.email;
+  const userId = session?.user?.id;
 
   const [totalBooking, setTotalBooking] = useState(0);
   const [pendingBooking, setPendingBooking] = useState(0);
@@ -14,10 +14,10 @@ export default function OverviewPage() {
   const [rejectedBooking, setRejectedBooking] = useState(0);
 
   useEffect(() => {
-    if (!email) return;
+    if (!userId) return;
 
     const fetchTotalBookings = async () => {
-      const res = await fetch(`http://localhost:8000/total-bookings/${email}`, {
+      const res = await fetch(`http://localhost:8000/total-bookings/${userId}`, {
         cache: "no-store",
       });
       const data = await res.json();
@@ -28,7 +28,7 @@ export default function OverviewPage() {
     };
 
     void fetchTotalBookings();
-  }, [email]);
+  }, [userId]);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 sm:p-6 lg:p-8">

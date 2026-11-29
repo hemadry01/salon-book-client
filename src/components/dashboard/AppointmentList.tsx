@@ -53,7 +53,7 @@ const AppointmentList = ({ appointment }: IBookingProps) => {
     //alert("delete data")
     try {
       const res = await fetch(
-        `http://localhost:8000/booking/${appointment._id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/booking/${appointment._id}`,
         {
           method: "DELETE",
           headers: {

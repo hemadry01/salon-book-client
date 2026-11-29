@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import BookingForm from "@/components/BookingForm";
-import { authClient } from "@/lib/auth-client";
 
 interface BookingPageProps {
   params: Promise<{ id: string }>;
@@ -37,8 +36,8 @@ const BookingContent = async ({ params }: BookingPageProps) => {
   //  const {data:session}=authClient.useSession()
  
 
-  const res = await fetch(`http://localhost:8000/service/${id}`, {
-    next: { revalidate: 60 },
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/service/${id}`, {
+   cache:"no-store"
   });
 
   if (res.status === 404) {

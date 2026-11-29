@@ -31,7 +31,7 @@ interface IBookingPageProps {
   params: Promise<{ id: string }>;
 }
 
-const API_URL = process.env.BACKEND_URL || "http://localhost:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // Loading UI
 function PaymentLoading() {
@@ -69,9 +69,13 @@ async function PayServiceContent({ params }: IBookingPageProps) {
   let errorMessage = "";
 
   try {
-    const res = await fetch(`${API_URL}/bookings/${encodeURIComponent(id)}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(
+      // `${process.env.NEXT_PUBLIC_API_URL}/bookings/${encodeURIComponent(id)}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/bookings/${id}`,
+      {
+        cache: "no-store",
+      },
+    );
 
     if (!res.ok) {
       throw new Error(`Failed to fetch booking: ${res.status}`);
