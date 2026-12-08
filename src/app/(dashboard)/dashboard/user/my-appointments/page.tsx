@@ -1,4 +1,5 @@
 "use client";
+
 import AppointmentList from "@/components/dashboard/AppointmentList";
 import {
   Table,
@@ -14,44 +15,52 @@ import React, { useEffect, useState } from "react";
 const AppointmentPage = () => {
   const [booking, setBooking] = useState<IBooking[]>([]);
 
-  const {data:session} = authClient.useSession();
-  const userId= session?.user?.id;
-  const token = session?.session?.token;
-  useEffect(() => {
+  const { data: session } = authClient.useSession();
 
-    if(!userId){
+  const userId = session?.user?.id;
+  const token = session?.session?.token;
+
+  useEffect(() => {
+    if (!userId || !token) {
       setBooking([]);
       return;
     }
 
-    // const fetchBookings = async () => {
-    //   const res = await fetch(
-    //     `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,{
-    //       cache:"no-store",
-    //     }
-    //   );
-    //   const data = await res.json();
-    //   setBooking(data.bookings || []);
-    // };
     const fetchBookings = async () => {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,{
-          headers:{
-            authorization:`Bearer ${token}`,
+      try {
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/bookings-list/${userId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
           },
-          cache:"no-store",
+        );
+
+        if (!res.ok) {
+          throw new Error(`HTTP error: ${res.status}`);
         }
-      );
-      const data = await res.json();
-      setBooking(data.bookings || []);
+
+        const data = await res.json();
+        setBooking(data.bookings || []);
+      } catch (error) {
+        console.error("Fetch bookings error:", error);
+      }
     };
 
     fetchBookings();
-  }, [userId]);
+  }, [userId, token]);
+
+  // Delete booking from UI after successful API response
+  const handleDelete = (id: string) => {
+    setBooking((prev) => prev.filter((appointment) => appointment._id !== id));
+  };
 
   return (
     <div>
       <h2 className="text-xl font-semibold text-slate-900">Appointment List</h2>
+
       <div className="overflow-x-auto rounded-xl border border-slate-200">
         <Table>
           <TableHeader>
@@ -72,6 +81,8 @@ const AppointmentPage = () => {
                 <AppointmentList
                   key={appointment._id}
                   appointment={appointment}
+                  token={token}
+                  onDelete={handleDelete}
                 />
               ))
             ) : (

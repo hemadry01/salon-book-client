@@ -63,6 +63,7 @@ async function PayServiceContent({ params }: IBookingPageProps) {
   });
 
   const userId = session?.user?.id;
+  const token = session?.session?.token;
 
   // Fetch booking
   let booking: IBooking | null = null;
@@ -74,6 +75,8 @@ async function PayServiceContent({ params }: IBookingPageProps) {
       `${process.env.NEXT_PUBLIC_API_URL}/bookings/${id}`,
       {
         cache: "no-store",
+        // /bookings/:id is a protected endpoint.
+        headers: token ? { authorization: `Bearer ${token}` } : undefined,
       },
     );
 

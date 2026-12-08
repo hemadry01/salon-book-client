@@ -65,6 +65,9 @@ const ManageServicesTable = ({ serviceItem }: IServiceProps) => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [viewService, setViewService] = useState<IService | null>(null);
 
+  const { data: session } = authClient.useSession();
+  const token = session?.session?.token;
+
   const allServices = Array.isArray(serviceItem) ? serviceItem : [];
   const services = allServices.filter(
     (service) => !deletedIds.has(service._id),
@@ -86,10 +89,7 @@ const ManageServicesTable = ({ serviceItem }: IServiceProps) => {
 
   const handleDeleteData = async (service: IService) => {
     setDeletingId(service._id);
-    const { data: session } = authClient.useSession();
-    const userId = session?.user?.id;
-    const token = session?.session?.token;
-
+    
     try {
       const res = await fetch(`${API_BASE_URL}/admin/service/${service._id}`, {
         method: "DELETE",

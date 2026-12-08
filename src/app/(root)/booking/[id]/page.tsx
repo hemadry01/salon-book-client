@@ -26,30 +26,47 @@ const BookingContent = async ({ params }: BookingPageProps) => {
    });
 
    if (!session?.user) {
-     redirect("/sign-in");
+     redirect(`/sign-in?redirectTo=/booking/${id}`);
    }
 
-   // JWT for the Express backend
-  //  const { token } = await auth.api.getToken({
-  //    headers: reqHeaders,
-  //  });
-  //  const {data:session}=authClient.useSession()
- 
+  // The backend's /service/:id endpoint is protected and expects the
+  // better-auth session token in the Authorization header.
+  const token = session.session?.token;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/service/${id}`, {
-   cache:"no-store"
-  });
+  let res: Response;
+
+  try {
+    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/service/${id}`, {
+      cache: "no-store",
+      headers: token ? { authorization: `Bearer ${token}` } : undefined,
+    });
+  } catch (error) {
+    console.error("Failed to reach the services API:", error);
+
+    return (
+      <section className="min-h-screen bg-gray-50 py-16">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-2xl font-semibold text-gray-800">
+            Unable to load booking details
+          </h1>
+          <p className="mt-2 text-sm text-gray-500">
+            The service API is unreachable right now. Please try again later.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   if (res.status === 404) {
     notFound();
   }
 
   if (!res.ok) {
-    console.log("data not found")
+    throw new Error(`Failed to fetch service details (${res.status})`);
   }
 
   const result = await res.json();
-  const service: IService = result.data;
+  const service: IService = result.data ?? result;
 
 
    const user = {

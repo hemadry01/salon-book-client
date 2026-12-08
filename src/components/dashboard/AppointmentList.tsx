@@ -1,3 +1,4 @@
+"use client";
 import { IBooking } from "@/type/booking";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -11,12 +12,13 @@ import {
   XCircle,
 } from "lucide-react";
 
-import AppointmentDetails from "./PayService";
 import Link from "next/link";
 import { toast } from "../ui/toast";
 
 interface IBookingProps {
   appointment: IBooking;
+  onDelete: (id: string) => void;
+  token?: string;
 }
 
 const formatDate = (date: string) => {
@@ -47,10 +49,8 @@ const formatCreatedAt = (date: string) => {
   });
 };
 
-const AppointmentList = ({ appointment }: IBookingProps) => {
- 
-  const handelDeleteData = async()=>{
-    //alert("delete data")
+const AppointmentList = ({ appointment, token, onDelete }: IBookingProps) => {
+  const handelDeleteData = async () => {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/booking/${appointment._id}`,
@@ -58,30 +58,35 @@ const AppointmentList = ({ appointment }: IBookingProps) => {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
+           authorization: `Bearer ${token}`,
           },
         },
       );
       const data = await res.json();
-    
 
       if (!res.ok) {
         console.log(data.message || "Delete failed");
+        toast.add({
+          title: "Failed",
+          description: data.message || "Delete failed",
+        });
+        return;
       }
 
+      onDelete(appointment._id);
+
       toast.add({
-          title: "Success",
-          description: "Service delete is  delete successfully"
-        });
-      
+        title: "Success",
+        description: "Service delete is  delete successfully",
+      });
     } catch (error) {
-        console.error("Delete error:", error);
-        toast.add({
-          title: "faild item",
-          description: "Service is not delete please try again"
-        });
+      console.error("Delete error:", error);
+      toast.add({
+        title: "faild item",
+        description: "Service is not delete please try again",
+      });
     }
-    
-  }
+  };
 
   return (
     <TableRow className="group border-b border-slate-100 transition-colors hover:bg-indigo-50/40">

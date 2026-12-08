@@ -14,7 +14,7 @@ export const getSession = async () => {
 
 export const getToken = async () => {
   const session = await getSession();
-  if (!session || session.session?.token) {
+  if (!session?.session?.token) {
     redirect("/");
 
     //  "/unauthorized";
